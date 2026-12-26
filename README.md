@@ -111,6 +111,6 @@ Runtime folders are created on first run. You can keep runtime data somewhere el
 ## Credits & provenance
 
 Built on the proven read-only scan/classify/apply engine from the author's prior
-`H:\debloat` workspace and the public [Win11Debloat](https://github.com/Ratchet911/Win11Debloat)
+`H:\debloat` workspace and the public [Win11Debloat](https://github.com/Raphire/Win11Debloat)
 project's methodology concepts (reference data read-only, never executed). Debloat Studio
 claims no ownership of third-party code or trademarks; it is released under the Unlicense.

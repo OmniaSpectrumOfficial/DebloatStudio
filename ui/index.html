@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="Local-first Windows debloat studio: one-click read-only scan, evidence dashboard, explicit submit and apply with backups, rollback and cooperative cancel.">
+  <title>Debloat Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%238b5cf6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Cpath d='M32 12 15 18v13c0 11 7 18 17 21 10-3 17-10 17-21V18L32 12zm-2 26-7-7 3-3 4 4 9-9 3 3-12 12z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#listSection">Skip to findings</a>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">D</div>
+        <div class="brand-text">
+          <div class="brand-name">Debloat Studio</div>
+          <div class="brand-sub">Local-first Windows cleanup</div>
+        </div>
+      </div>
+      <div class="top-meta">
+        <span id="stagePill" class="pill pill-readonly"><span class="pulse-dot" aria-hidden="true"></span><span id="stagePillText">Ready</span></span>
+        <span id="hostPill" class="top-host"></span>
+        <button id="scanBtn" class="btn small" type="button" title="Run the read-only scan (nothing is changed)">Scan now</button>
+        <button id="settingsBtn" class="btn ghost small" type="button" title="App settings and defaults">Settings</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero" aria-labelledby="pageTitle">
+      <div class="hero-copy">
+        <h1 id="pageTitle">Windows Debloat Scan</h1>
+        <p id="heroSub" class="hero-sub">Loading scan report…</p>
+      </div>
+      <div id="statGrid" class="stat-grid" aria-label="Summary counts"></div>
+      <div class="callout">
+        <div class="callout-title">Safe by design.</div>
+        <p><strong>Scan now</strong> runs a read-only scan (nothing is changed). Tick the items you approve, press <strong>Review &amp; submit</strong> to configure pre-apply options and record your intent, then press <strong>Apply</strong> only when you are ready: backups and rollback artifacts are written first, UAC is requested only then, and no open app is ever closed. <strong>Cancel</strong> stops at the next safe point and preserves your scan results, selections and settings.</p>
+      </div>
+      <div id="scanBar" class="job-bar" hidden></div>
+      <div id="applyBar" class="job-bar" hidden></div>
+      <div id="lastSubmission" class="last-submission" hidden></div>
+      <div id="loadError" class="load-error" hidden>
+        <div class="load-error-title" id="loadErrorTitle">Could not load the report</div>
+        <p id="loadErrorText"></p>
+        <button id="scanFromError" class="btn primary" type="button" hidden>Scan now</button>
+        <button id="retryLoad" class="btn primary" type="button">Retry</button>
+      </div>
+    </section>
+
+    <div id="appBody">
+      <section class="controls" aria-label="Search and filters">
+        <div class="search-row">
+          <div class="search-wrap">
+            <input id="searchInput" class="search-input" type="search" placeholder="Search names, publishers, reasons, evidence, actions…" autocomplete="off" spellcheck="false" aria-label="Search findings">
+            <button id="searchClear" class="search-clear" type="button" aria-label="Clear search" hidden>&times;</button>
+          </div>
+        </div>
+        <div class="filter-block">
+          <div class="filter-label">Category</div>
+          <div id="catChips" class="chips" role="group" aria-label="Filter by category"></div>
+        </div>
+        <div class="filter-block">
+          <div class="filter-label">Verdict</div>
+          <div class="filter-row">
+            <div id="verdictChips" class="chips" role="group" aria-label="Filter by verdict"></div>
+            <label class="toggle">
+              <input id="selOnly" type="checkbox">
+              <span>Selectable only</span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <section id="listSection" aria-label="Findings">
+        <div class="result-bar">
+          <div id="resultCount" class="result-count" aria-live="polite"></div>
+          <div class="result-actions">
+            <button id="resetFilters" class="btn ghost small" type="button" hidden>Reset filters</button>
+          </div>
+        </div>
+        <div id="list" class="list" aria-busy="true"></div>
+        <nav id="pager" class="pager" aria-label="Pagination"></nav>
+      </section>
+
+      <section class="info-panels" aria-label="Reference information">
+        <details class="panel">
+          <summary>Verdict legend &amp; how submission works</summary>
+          <div id="legendBody" class="panel-body"></div>
+        </details>
+        <details class="panel">
+          <summary>Methodology &amp; evidence sources</summary>
+          <div id="methodBody" class="panel-body"></div>
+        </details>
+        <details class="panel">
+          <summary>Limitations &amp; elevation gaps</summary>
+          <div id="limitsBody" class="panel-body"></div>
+        </details>
+        <details class="panel">
+          <summary>Runs, logs &amp; rollback</summary>
+          <div class="panel-body">
+            <div class="runs-toolbar">
+              <button id="refreshRuns" class="btn ghost small" type="button">Refresh</button>
+              <span class="runs-note">Each apply run keeps a backup folder with rollback.ps1. Older terminal runs are pruned automatically (keep-recent-runs setting).</span>
+            </div>
+            <div id="runsBody" class="runs-body" aria-live="polite"></div>
+          </div>
+        </details>
+        <details class="panel">
+          <summary>Win11Debloat telemetry task coverage</summary>
+          <div id="telemetryBody" class="panel-body"></div>
+        </details>
+      </section>
+    </div>
+  </main>
+
+  <footer class="selbar" aria-label="Selection and submission">
+    <div class="selbar-inner">
+      <div class="sel-info">
+        <div class="sel-head">
+          <strong id="selCount">No items selected</strong>
+          <span id="selMeta" class="sel-meta">Tick recommended items, or caution items after confirming each warning. Locked items cannot be selected.</span>
+        </div>
+        <div id="selChips" class="sel-chips" aria-label="Selected items"></div>
+      </div>
+      <div class="sel-actions">
+        <button id="addRecommended" class="btn ghost small" type="button">Select recommended</button>
+        <button id="clearSel" class="btn ghost small" type="button" disabled>Clear</button>
+        <button id="submitSel" class="btn primary" type="button" disabled>Review &amp; submit</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="modalRoot" class="modal-backdrop" hidden></div>
+  <div id="sr" class="sr-only" aria-live="polite"></div>
+
+  <noscript>
+    <div class="noscript">JavaScript is required for the local DebloatStudio dashboard. The full report and logs are available as text files under the app's logs/ folder and data/report.json.</div>
+  </noscript>
+
+  <script src="app.js"></script>
+</body>
+</html>

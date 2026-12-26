@@ -1,0 +1,14 @@
+{
+  "_comment": "Shipped defaults reference. User settings live in <home>/data/settings.json and are validated/clamped by src/debloat_studio/config.py on load and save.",
+  "schemaVersion": 1,
+  "apply": {
+    "logLevel": "standard",
+    "prepareOnly": false,
+    "keepRecentRuns": 10,
+    "openLogsAfterApply": false
+  },
+  "ui": {
+    "defaultVerdictFilter": "review",
+    "pageSize": 25
+  }
+}
